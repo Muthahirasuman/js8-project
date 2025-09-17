@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stylish To-Do List</title>
+  <style>
+    :root {
+      --bg: url('do listimg.jpg');
+      --light-bg: rgba(255, 255, 255, 0.9);
+      --dark-bg: rgba(20, 20, 20, 0.8);
+      --primary: #00cec9;
+      --dark: #2d3436;
+      --light: #f1f1f1;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg) no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .container {
+      width: 450px;
+      padding: 20px;
+      background-color: var(--light-bg);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.3s ease;
+    }
+
+    .dark-mode .container {
+      background-color: var(--dark-bg);
+      color: white;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      position: relative;
+      background: linear-gradient(90deg, #00cec9, #6c5ce7, #00cec9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: shine 3s linear infinite;
+    }
+
+    @keyframes shine {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 200% center;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      margin: 20px 0;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px 0 0 8px;
+      font-size: 16px;
+    }
+
+    #addBtn {
+      padding: 12px 20px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 0 8px 8px 0;
+      transition: 0.3s;
+    }
+
+    #addBtn:hover {
+      background: #0984e3;
+    }
+
+    .task-card {
+      background: white;
+      padding: 10px 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dark-mode .task-card {
+      background: #2f3640;
+      color: white;
+    }
+
+    .task-card button {
+      background: crimson;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-mode {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    /* Circle toggle button */
+    #toggleBtn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #636e72;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    #toggleBtn::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      top: 12px;
+      left: 12px;
+      transition: 0.3s ease;
+    }
+
+    .dark-mode #toggleBtn {
+      background: #dfe6e9;
+    }
+
+    .dark-mode #toggleBtn::before {
+      background: black;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toggle-mode">
+      <button id="toggleBtn" onclick="toggleMode()"></button>
+    </div>
+    <h1>📝 My Stylish To-Do</h1>
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Enter your task..." />
+      <button id="addBtn">Add</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const body = document.body;
+
+    // Load tasks from localStorage
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    renderTasks();
+
+    // Add task
+    addBtn.addEventListener("click", () => {
+      const task = taskInput.value.trim();
+      if (task) {
+        tasks.push(task);
+        saveTasks();
+        renderTasks();
+        taskInput.value = "";
+      }
+    });
+
+    // Display tasks
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+        card.innerHTML = `
+          <span>${task}</span>
+          <button onclick="deleteTask(${index})">Delete</button>
+        `;
+        taskList.appendChild(card);
+      });
+    }
+
+    // Delete task
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    // Save to localStorage
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Toggle dark/light mode
+    function toggleMode() {
+      body.classList.toggle("dark-mode");
+    }
+  </script>
+</body>
+</html>
